@@ -12,7 +12,7 @@ describe('hard exclusions', () => {
     '.env', 'config/.env', '.env.local', '.env.example', 'server.pem', 'tls/private.key', 'id_rsa', 'home/.ssh/id_ed25519', 'id_rsa.pub',
     '.npmrc', '.pypirc', '.netrc', '.aws/credentials', 'logo.png', 'archive.zip', 'data.sqlite', 'app.db', '.semantic-index.json', 'lib.so'
   ])('%s is excluded', (p) => expect(isHardExcluded(p)).toBe(true));
-  it.each(['src/a.ts', 'Makefile', 'README.md', 'scripts/deploy', 'db/schema.sql', 'src/distance.ts', 'builder/x.ts', 'environment.ts'])(
+  it.each(['src/a.ts', 'Makefile', 'README.md', 'scripts/deploy', 'db/schema.sql', 'src/distance.ts', 'builder/x.ts', 'environment.ts', 'app/vendor/page.tsx', 'src/vendor/x.php'])(
     '%s is not excluded',
     (p) => expect(isHardExcluded(p)).toBe(false)
   );
@@ -38,6 +38,8 @@ describe('PathPolicy', () => {
     expect(q.allowsFile('.env')).toBe(false);
     expect(p.allowsDirectory('src/generated')).toBe(false);
     expect(p.allowsDirectory('src')).toBe(true);
+    expect(new PathPolicy(scan()).allowsDirectory('vendor')).toBe(false);
+    expect(new PathPolicy(scan()).allowsDirectory('app/vendor')).toBe(true);
     expect(p.allowsDirectory('node_modules')).toBe(false);
   });
   it('applies root .gitignore in filesystem mode', () => {

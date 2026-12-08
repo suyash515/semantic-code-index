@@ -124,7 +124,7 @@ export class Project {
         for (const e of entries) {
           const rel = relDir === '' ? e.name : `${relDir}/${e.name}`;
           if (e.kind === 'dir') {
-            if (!isHardExcludedDir(e.name) && policy.allowsDirectory(rel)) dirs.push(rel);
+            if (!isHardExcludedDir(e.name, relDir === '') && policy.allowsDirectory(rel)) dirs.push(rel);
           } else if (e.kind === 'file') {
             if (isSafeRelative(rel) && policy.allowsFile(rel)) out.push(rel);
           }

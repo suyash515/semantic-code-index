@@ -1,6 +1,10 @@
 {
   "name": "semantic-code-index",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/suyash515/semantic-code-index.git"
+  },
   "description": "Local semantic file index for AI coding agents: MCP server, CLI and library with local embeddings and SQLite storage.",
   "type": "module",
   "license": "MIT",
@@ -43,7 +47,8 @@
     "test:integration": "vitest run --project integration",
     "test:e2e": "npm run build && vitest run --project e2e",
     "test:model": "vitest run --project model",
-    "bench": "node scripts/bench.mjs"
+    "bench": "node scripts/bench.mjs",
+    "prepublishOnly": "npm run build && npm test"
   },
   "dependencies": {
     "@huggingface/transformers": "4.3.2",

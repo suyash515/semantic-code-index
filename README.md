@@ -273,7 +273,7 @@ Environment variables (the only two): `SEMANTIC_INDEX_CACHE_DIR` (absolute model
 **Scanning.** Inside a Git work tree, files come from `git ls-files --cached --others --exclude-standard -z`, scoped to the root and run without a shell. Tracked files stay eligible even if they match an ignore rule, as in Git. Nested repositories and submodules are not entered. If Git errors, you get `SCAN_FAILED` and there is no fallback traversal. Outside Git, a filesystem walker is used: it never follows links, applies only the **root** `.gitignore` (nested `.gitignore` files and global excludes are not applied in this mode), and reports `scan_mode: "filesystem"`.
 
 **Always excluded:**
-- VCS metadata (`.git`, `.hg`, `.svn`, …), `.semantic-index`, `node_modules`, `dist`, `build`, `coverage`, `.next`, `.cache`, `vendor`, `__pycache__` and `.venv` (as directory components, anywhere in the path);
+- VCS metadata (`.git`, `.hg`, `.svn`, …), `.semantic-index`, `node_modules`, `dist`, `build`, `coverage`, `.next`, `.cache`, `__pycache__` and `.venv` (as directory components, anywhere in the path), plus `vendor` only at the project root (so a nested `app/vendor/` is indexed);
 - `.env` and `.env.*`, `*.pem`, `*.key` and other key or keystore files, `id_rsa`, `id_ed25519` and related key files, `.npmrc`, `.pypirc`, `.netrc` and `.aws/credentials`;
 - images, archives, databases, binaries, fonts and media;
 - `.semantic-index.json`;

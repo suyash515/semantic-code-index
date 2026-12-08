@@ -23,10 +23,21 @@ export const HARD_EXCLUDED_DIRS: ReadonlySet<string> = new Set([
   'coverage',
   '.next',
   '.cache',
-  'vendor',
   '__pycache__',
   '.venv'
 ]);
+
+/**
+ * Directory names excluded only as the first path component (the project root).
+ * `vendor/` at the root is third-party code (Composer, Go, Bundler); deeper down it
+ * is usually the project's own code, e.g. a Next.js `app/vendor/` route segment.
+ */
+export const ROOT_ONLY_EXCLUDED_DIRS: ReadonlySet<string> = new Set(['vendor']);
+
+/** Whether directory component `name` at depth `index` (0 = directly under the root) is hard-excluded. */
+function isExcludedDirComponent(name: string, index: number): boolean {
+  return HARD_EXCLUDED_DIRS.has(name) || (index === 0 && ROOT_ONLY_EXCLUDED_DIRS.has(name));
+}
 
 /** Exact file names that are always excluded (credentials, private keys, package metadata). */
 const HARD_EXCLUDED_NAMES: ReadonlySet<string> = new Set([
@@ -72,7 +83,7 @@ function extensionOf(name: string): string {
 export function isHardExcluded(relPath: string): boolean {
   const parts = relPath.split('/');
   const name = parts[parts.length - 1]!;
-  for (let i = 0; i < parts.length - 1; i++) if (HARD_EXCLUDED_DIRS.has(parts[i]!)) return true;
+  for (let i = 0; i < parts.length - 1; i++) if (isExcludedDirComponent(parts[i]!, i)) return true;
   if (name === '.git' || name === INDEX_DIR_NAME) return true;
   if (HARD_EXCLUDED_NAMES.has(name)) return true;
   if (name.startsWith('.env.')) return true;
@@ -83,8 +94,9 @@ export function isHardExcluded(relPath: string): boolean {
   return false;
 }
 
-export function isHardExcludedDir(name: string): boolean {
-  return HARD_EXCLUDED_DIRS.has(name);
+/** Whether a directory named `name` is hard-excluded; `atRoot` means it sits directly under the project root. */
+export function isHardExcludedDir(name: string, atRoot: boolean): boolean {
+  return isExcludedDirComponent(name, atRoot ? 0 : 1);
 }
 
 function isHidden(relPath: string): boolean {
@@ -119,7 +131,7 @@ export class PathPolicy {
   /** Whether a directory may contain eligible files (used for early pruning). */
   allowsDirectory(relDir: string): boolean {
     const parts = relDir.split('/');
-    if (parts.some((p) => HARD_EXCLUDED_DIRS.has(p))) return false;
+    if (parts.some((p, i) => isExcludedDirComponent(p, i))) return false;
     if (!this.scan.includeHidden && parts.some((p) => p.startsWith('.'))) return false;
     if (this.exclude.ignores(`${relDir}/`)) return false;
     if (this.rootGitignore && this.rootGitignore.ignores(`${relDir}/`)) return false;
